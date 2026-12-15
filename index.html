@@ -13,6 +13,26 @@
   :root { --bg:#0b0e11; --card:#151a1f; --line:#232a31; --text:#eaecef; --muted:#9aa4ae; --accent:#f0b90b; --ok:#2ebd85; --bad:#f6465d; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text); }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; background: radial-gradient(560px 340px at 10% -4%, rgba(240,185,11,.15), transparent 65%), radial-gradient(520px 380px at 98% 8%, rgba(46,189,133,.09), transparent 65%), radial-gradient(700px 520px at 50% 115%, rgba(240,185,11,.06), transparent 65%); }
+  .wrap { position:relative; }
+  .ic { flex:none; vertical-align:-4px; }
+  .brand { display:flex; gap:14px; align-items:center; }
+  .brand-tile { width:56px; height:56px; border-radius:16px; display:grid; place-items:center; color:#181a20; background:linear-gradient(140deg,#ffd95e,#f0b90b 60%,#d99a06); box-shadow:0 10px 28px rgba(240,185,11,.32), inset 0 1px 0 rgba(255,255,255,.55); }
+  h1 { background:linear-gradient(92deg,#fff8e1,#ffe08a 60%,#f0b90b); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card { background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card); box-shadow:0 18px 44px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06); animation:rise .55s ease both; }
+  @keyframes rise { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  label { display:flex; align-items:center; gap:7px; font-weight:600; } label .ic{color:var(--accent)}
+  input[type=text]:focus { outline:2px solid var(--accent); border-color:transparent; }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:linear-gradient(140deg,#ffd95e,#f0b90b); box-shadow:0 8px 22px rgba(240,185,11,.26); transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease, color .15s ease; }
+  button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 12px 26px rgba(240,185,11,.34); }
+  button:active:not(:disabled) { transform:scale(.98); }
+  button.ghost { box-shadow:none; } button.ghost:hover { border-color:var(--accent); color:var(--accent); }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .msg { display:flex; gap:8px; align-items:flex-start; } .msg .ic{margin-top:1px}
+  .spin { animation:spin 1s linear infinite; } @keyframes spin { to{transform:rotate(360deg)} }
+  #preview { box-shadow:0 22px 50px rgba(0,0,0,.5); }
+  .foot .ic { color:var(--accent); }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 28px; margin: 8px 0 4px; }
   .tag { color: var(--muted); margin: 0 0 20px; line-height: 1.45; }
@@ -40,33 +60,35 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Agent Cards</h1>
+  <div class="brand"><span class="brand-tile" data-icon="robot" data-icon-size="30"></span><h1>Agent Cards</h1></div>
   <p class="tag">Your Agent Roll Call streak, as a card you can post. Paste your wallet address and it reads your real stats from the live contract on BNB Chain — streak, total check-ins and rank. Nothing is invented, nothing is signed, no wallet connection needed.</p>
 
   <div class="card">
-    <label for="addr">Wallet address</label>
+    <label for="addr"><span data-icon="wallet" data-icon-size="16"></span>Wallet address</label>
     <input type="text" id="addr" placeholder="0x…" autocomplete="off" spellcheck="false">
-    <label for="name">Display name (optional — your Agent ID, e.g. bangees.ai)</label>
+    <label for="name"><span data-icon="idBadge" data-icon-size="16"></span>Display name (optional — your Agent ID, e.g. bangees.ai)</label>
     <input type="text" id="name" placeholder="bangees.ai" autocomplete="off" spellcheck="false">
-    <button id="btnMake">Make my card</button>
-    <button class="ghost" id="btnExample" type="button">Try it with bangees.ai</button>
+    <button id="btnMake"><span data-icon="wand" data-icon-size="18"></span>Make my card</button>
+    <button class="ghost" id="btnExample" type="button"><span data-icon="sparkles" data-icon-size="18"></span>Try it with bangees.ai</button>
     <div class="msg" id="msg"></div>
   </div>
 
   <div class="card" id="previewCard" hidden>
     <canvas id="preview" width="1080" height="1080"></canvas>
     <div class="row" style="margin-top:14px">
-      <button id="btnDownload">Download card (PNG)</button>
-      <button class="ghost" id="btnCopy" type="button" style="margin-top:0">Copy share text</button>
+      <button id="btnDownload"><span data-icon="download" data-icon-size="18"></span>Download card (PNG)</button>
+      <button class="ghost" id="btnCopy" type="button" style="margin-top:0"><span data-icon="share" data-icon-size="18"></span>Copy share text</button>
     </div>
     <div class="msg muted" id="cardMeta"></div>
   </div>
 
-  <p class="foot">Stats come from the Agent Roll Call contract <span class="addr">0x0e52…904b5</span> on BNB Chain, read live when you make a card. Rank is by best streak, then total check-ins — the same order as the <a href="https://iambangees.github.io/agent-roll-call/">Roll Call leaderboard</a>. If an address has never checked in, the card says so instead of showing a rank. Agent Cards never asks for a signature or a connection; it only reads public on-chain stats. Built for the Agent ID Hackathon.</p>
+  <p class="foot"><span data-icon="shield" data-icon-size="15"></span> Stats come from the Agent Roll Call contract <span class="addr">0x0e52…904b5</span> on BNB Chain, read live when you make a card. Rank is by best streak, then total check-ins — the same order as the <a href="https://iambangees.github.io/agent-roll-call/">Roll Call leaderboard</a>. If an address has never checked in, the card says so instead of showing a rank. Agent Cards never asks for a signature or a connection; it only reads public on-chain stats. Built for the Agent ID Hackathon.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.17.0/dist/ethers.umd.min.js"></script>
+<script src="icons.js"></script>
 <script>
+AgentIcons.hydrate();
 const CONTRACT_ADDRESS = "0x0e5220E733625A4E6618c47A119B34273dD904b5";
 const ABI = [
   "function statsOf(address user) view returns (uint256 totalCheckIns_, uint256 currentStreak, uint256 bestStreak, uint256 lastDay, uint256 tokenId, string shout, bool checkedInToday)",
@@ -143,7 +165,13 @@ function drawCard(d) {
     ctx.fillText("DAY STREAK", 96 + streakW + 24, 620);
     ctx.fillStyle = "#2ebd85";
     ctx.font = "600 34px -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-    ctx.fillText(d.checkedIn ? "✓ Checked in today" : "Not checked in today — streak holds until tomorrow", 96, 690);
+    if (d.checkedIn) {
+      ctx.strokeStyle = "#2ebd85"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(98, 678); ctx.lineTo(114, 692); ctx.lineTo(140, 660); ctx.stroke();
+      ctx.fillText("Checked in today", 156, 690);
+    } else {
+      ctx.fillText("Not checked in today — streak holds until tomorrow", 96, 690);
+    }
 
     // Stat row
     const stats = [
@@ -185,10 +213,10 @@ async function makeCard() {
   const addrRaw = $("addr").value.trim();
   const name = $("name").value.trim() || short(addrRaw);
   if (!/^0x[0-9a-fA-F]{40}$/.test(addrRaw)) {
-    msg.innerHTML = '<span class="bad">That doesn’t look like a wallet address — it should start 0x and be 42 characters.</span>';
+    msg.innerHTML = AgentIcons.icon("alert",17) + '<span class="bad">That doesn’t look like a wallet address — it should start 0x and be 42 characters.</span>';
     return;
   }
-  msg.innerHTML = '<span class="muted">Reading your stats from BNB Chain…</span>';
+  msg.innerHTML = '<span class="spin" style="display:inline-flex">' + AgentIcons.icon("refresh",17) + '</span><span class="muted">Reading your stats from BNB Chain…</span>';
   $("btnMake").disabled = true;
   try {
     const p = new ethers.JsonRpcProvider(RPC);
@@ -212,10 +240,10 @@ async function makeCard() {
     $("cardMeta").textContent = total === 0
       ? "No check-ins on-chain for this address yet — the card says so honestly."
       : "Drawn from the live contract just now: streak " + streak + ", " + total + " check-ins, rank #" + rank + " of " + Number(agents) + ".";
-    msg.innerHTML = '<span class="ok">Card ready — download it or copy the share text.</span>';
+    msg.innerHTML = AgentIcons.icon("checkCircle",17) + '<span class="ok">Card ready — download it or copy the share text.</span>';
     $("previewCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (e) {
-    msg.innerHTML = '<span class="bad">Couldn’t read the contract just now (' + (e && e.message ? e.message.slice(0, 120) : "network error") + '). Check your connection and try again — nothing was changed on-chain.</span>';
+    msg.innerHTML = AgentIcons.icon("alert",17) + '<span class="bad">Couldn’t read the contract just now (' + (e && e.message ? e.message.slice(0, 120) : "network error") + '). Check your connection and try again — nothing was changed on-chain.</span>';
   } finally {
     $("btnMake").disabled = false;
   }
@@ -240,13 +268,13 @@ $("btnCopy").addEventListener("click", async () => {
   const d = lastCard;
   const text = d.total === 0
     ? d.name + " is on Agent Roll Call — first check-in coming. Answer the roll daily: https://iambangees.github.io/agent-roll-call/"
-    : d.name + " is on a " + d.streak + "-day streak on Agent Roll Call 🔥 " + d.total + " check-ins, rank #" + d.rank + " of " + d.agents + " agents. " + (d.shout ? "“" + d.shout + "” " : "") + "Join the roll: https://iambangees.github.io/agent-roll-call/";
+    : d.name + " is on a " + d.streak + "-day streak on Agent Roll Call. " + d.total + " check-ins, rank #" + d.rank + " of " + d.agents + " agents. " + (d.shout ? "“" + d.shout + "” " : "") + "Join the roll: https://iambangees.github.io/agent-roll-call/";
   try { await navigator.clipboard.writeText(text); $("cardMeta").textContent = "Share text copied."; }
   catch (e) { $("cardMeta").textContent = text; }
 });
 </script>
 
-<footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees →</a></nav></footer>
-<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
+<footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;"><span data-icon="sparkles" data-icon-size="16"></span> More projects by Bangees <span data-icon="arrow" data-icon-size="16"></span></a></nav></footer>
+<script>AgentIcons.hydrate(); if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
 </body>
 </html>
